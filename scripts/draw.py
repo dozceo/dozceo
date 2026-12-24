@@ -149,7 +149,7 @@ def window(x, y, w, h, colour, cls=""):
 
 
 def rooms():
-    # 4. Muri: open windows come up out of their box, under the lamp
+    # 5. Muri: open windows come up out of their box, under the lamp
     logo = open(os.path.join(HERE, "muri-logo.svg"), encoding="utf-8").read()
     logo = re.sub(r"<svg [^>]*?viewBox=\"([^\"]+)\"[^>]*>", r'<svg x="66" y="4" width="292" height="188" viewBox="\1">', logo, count=1)
     css = "".join(f"@keyframes w{i}{{0%,{8+i*5}%{{transform:translateY(200px)}}{20+i*5}%,{74+i*3}%{{transform:none}}{88+i*3}%,100%{{transform:translateY(200px)}}}}.w{i}{{animation:w{i} 6s cubic-bezier(.3,1.3,.5,1) infinite}}" for i in range(4))
@@ -160,9 +160,9 @@ def rooms():
            f'<path d="M728 204H1112L1096 260H744Z" fill="{YELLOW}" stroke="{INK}" stroke-width="3" stroke-linejoin="round"/><rect x="866" y="220" width="108" height="26" rx="4" fill="{GREY}"/>{text("small","WINDOWS",920,239,16,INK,"middle")}'
            f'<path d="M586 252L594 180H626L634 252Z" fill="#4a2a8a" stroke="{INK}" stroke-width="3"/><g class="blob"><circle cx="608" cy="222" r="8" fill="{PINK}"/></g><g class="blob" style="animation-delay:-1.7s"><circle cx="613" cy="214" r="6" fill="{YELLOW}"/></g><rect x="580" y="248" width="60" height="13" rx="4" fill="{INK}"/>'
            f'<rect x="548" y="260" width="590" height="16" rx="3" fill="{WOOD}" stroke="{INK}" stroke-width="3"/><path d="M576 276V342M1110 276V342" stroke="{INK}" stroke-width="10"/>')
-    room("muri", GREY, INK, 4, "Muri", ["Your computer's desktop,", "as a 3D room."], "three.js + Electron  ·  open source", css, logo + art, plate=False)
+    room("muri", GREY, INK, 5, "Muri", ["Your computer's desktop,", "as a 3D room."], "three.js + Electron  ·  open source", css, logo + art, plate=False)
 
-    # 3. HandPilot: a tracked hand pinches a window and carries it across the room
+    # 4. HandPilot: a tracked hand pinches a window and carries it across the room
     open_, pinch = {}, {}
     base = {0: (0, 0), 1: (-34, -14), 2: (-60, -44), 5: (-26, -92), 9: (0, -98), 13: (24, -90), 17: (44, -74)}
     open_.update(base); pinch.update(base)
@@ -183,7 +183,24 @@ def rooms():
            ".hx{animation:hx 6s ease-in-out infinite}.wx{animation:wx 6s ease-in-out infinite}.a{animation:a 6s infinite}.z{opacity:0;animation:z 6s infinite}")
     art = (f'<rect x="560" y="28" width="566" height="286" rx="16" fill="#1d459f" stroke="{INK}" stroke-width="4"/><circle cx="843" cy="28" r="11" fill="{INK}"/><circle class="rec" cx="843" cy="28" r="5" fill="{RED}"/>'
            f'<g transform="translate(430 -2) scale(1.18)"><g>{window(140,56,150,104,YELLOW,"wx")}<g class="hx"><g transform="translate(330 238)"><g class="a">{hand(open_)}</g><g class="z">{hand(pinch)}</g></g></g></g></g>')
-    room("handpilot", BLUE, GREY, 3, "HandPilot", ["Run Windows with your", "hands and a webcam."], "Python  ·  fully offline", css, art)
+    room("handpilot", BLUE, GREY, 4, "HandPilot", ["Run Windows with your", "hands and a webcam."], "Python  ·  fully offline", css, art)
+
+    # 3. FlowBlocks: a plan draws itself, then the work runs through it
+    n = {"Idea": (590, 142, YELLOW, 0), "Design": (764, 62, PINK, 1), "Build": (764, 222, GREEN, 1), "Test": (938, 142, RED, 2)}
+    css = ""
+    for k in range(3):
+        a = 4 + k * 9
+        css += (f"@keyframes p{k}{{0%,{a}%{{transform:scale(0)}}{a+5}%,92%{{transform:none}}97%,100%{{transform:scale(0)}}}}.p{k}{{transform-box:fill-box;transform-origin:50% 50%;animation:p{k} 8s cubic-bezier(.3,1.5,.5,1) infinite}}"
+                f"@keyframes q{k}{{0%,{a+4}%{{stroke-dashoffset:200;opacity:1}}{a+10}%,91%{{stroke-dashoffset:0;opacity:1}}94%,100%{{stroke-dashoffset:0;opacity:0}}}}.q{k}{{stroke-dasharray:200;animation:q{k} 8s linear infinite}}")
+    ways = (("M718 160C742 160 740 90 764 90", 0), ("M718 180C742 180 740 250 764 250", 0), ("M892 90C916 90 914 160 938 160", 1), ("M892 250C916 250 914 180 938 180", 1))
+    css += "@keyframes run{0%,36%{offset-distance:0%;opacity:0}37%{opacity:1}50%,62%{offset-distance:100%;opacity:1}63%,100%{offset-distance:100%;opacity:0}}@keyframes run2{0%,52%{offset-distance:0%;opacity:0}53%{opacity:1}67%,80%{offset-distance:100%;opacity:1}81%,100%{offset-distance:100%;opacity:0}}.r0{opacity:0;animation:run 8s ease-in-out infinite}.r1{opacity:0;animation:run2 8s ease-in-out infinite}"
+    art = f'<rect x="556" y="30" width="556" height="284" fill="#1b429f" stroke="{INK}" stroke-width="4"/><path d="' + "".join(f"M{580+i*28} 32V312" for i in range(19)) + "".join(f"M558 {58+i*28}H1110" for i in range(9)) + '" stroke="#fff" opacity=".12"/>'
+    art += f'<rect x="540" y="18" width="588" height="20" rx="10" fill="{WOOD}" stroke="{INK}" stroke-width="3"/><rect x="540" y="306" width="588" height="20" rx="10" fill="{WOOD}" stroke="{INK}" stroke-width="3"/>'
+    art += "".join(f'<path class="q{k}" d="{d}" fill="none" stroke="{GREY}" stroke-width="5"/>' for d, k in ways)
+    art += "".join(f'<g class="p{k}"><rect x="{x}" y="{y}" width="128" height="56" rx="10" fill="{c}" stroke="{INK}" stroke-width="3"/>{text("wall",t,x+64,y+36,24,GREY if c in (GREEN,RED) else INK,"middle")}</g>' for t, (x, y, c, k) in n.items())
+    for d, k in ways:
+        art += f'<circle class="r{k}" r="9" fill="#fff" stroke="{INK}" stroke-width="3" style="offset-path:path(&quot;{d}&quot;)"/>'
+    room("flowblocks", YELLOW, INK, 3, "FlowBlocks", ["Draw how a system works,", "and plan it with AI."], "React  ·  Firebase  ·  public beta", css, art)
 
     # 2. Carousel Maker: blank slides go in, finished posts come out
     css = "@keyframes belt{to{transform:translateX(130px)}}.belt{animation:belt 1.6s linear infinite}@keyframes thump{0%,70%,100%{transform:none}82%{transform:translateY(9px)}}.thump{animation:thump 1.6s infinite}@keyframes roll{to{transform:rotate(360deg)}}.roll{transform-box:fill-box;transform-origin:50% 50%;animation:roll 1.6s linear infinite}"
