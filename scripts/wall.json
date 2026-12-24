@@ -1,1 +1,6 @@
-{"wall":"yellow","before":"red","by":"dozceo","times":0}
+{
+ "wall": "red",
+ "before": "yellow",
+ "by": "dozceo",
+ "times": 1
+}
