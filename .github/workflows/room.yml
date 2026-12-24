@@ -1,0 +1,53 @@
+name: Look after the room
+
+on:
+  schedule:
+    - cron: "40 20 * * *" # 2:10 at night in India
+  push:
+    branches: [main]
+  workflow_dispatch:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency: room
+
+jobs:
+  room:
+    if: github.event_name != 'issues' || startsWith(github.event.issue.title, 'paint')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      PROFILE_USER: ${{ github.repository_owner }}
+      PAINTER: ${{ github.actor }}
+      TITLE: ${{ github.event.issue.title }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Draw
+        run: |
+          if [ -n "$ISSUE" ]; then
+            if ! python3 scripts/draw.py paint "${TITLE#paint }"; then
+              gh issue close "$ISSUE" --comment "I only have yellow, red, blue, green and pink paint. Try one of those."
+              exit 0
+            fi
+          else
+            python3 scripts/draw.py
+          fi
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets scripts/wall.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Redraw the room"
+          git push
+          if [ -n "$ISSUE" ]; then
+            gh issue close "$ISSUE" --comment "Painted! Your name is on the sign. Go back to https://github.com/$PROFILE_USER and refresh in a few minutes, GitHub keeps old pictures for a little while."
+          fi
